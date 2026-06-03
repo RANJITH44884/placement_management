@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Manage Interview Schedules - Placement Cell{% endblock %}
+{% block page_title %}Interview Scheduler Console{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    <!-- Left column: Schedule interview form -->
+    <div class="dashboard-card" style="margin-bottom: 0;">
+        <div class="card-header-flex">
+            <h3 class="card-title-text"><i class="fas fa-plus-circle"></i> Create Interview Slot</h3>
+        </div>
+        
+        <form method="POST">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="student_select">Select Candidate (Student)</label>
+                <select name="student" id="student_select" class="form-control" required style="width: 100%;">
+                    <option value="">-- Choose student --</option>
+                    {% for student in students %}
+                        <option value="{{ student.id }}">{{ student.name }} (Reg: {{ student.register_number }} - CGPA: {{ student.cgpa }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="company_select">Select Recruitment Drive (Company)</label>
+                <select name="company" id="company_select" class="form-control" required style="width: 100%;">
+                    <option value="">-- Choose company drive --</option>
+                    {% for company in companies %}
+                        <option value="{{ company.id }}">{{ company.company_name }} - {{ company.job_role }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="interview_date">Interview Date</label>
+                <input type="date" name="date" id="interview_date" class="form-control" required>
+            </div>
+
+            <div class="form-group">
+                <label for="interview_time">Interview Slot Time</label>
+                <input type="time" name="time" id="interview_time" class="form-control" required>
+            </div>
+
+            <div class="form-group">
+                <label for="interview_venue">Interview Venue Location</label>
+                <input type="text" name="venue" id="interview_venue" class="form-control" placeholder="e.g. LAB 2, Level 2 Main Block" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 15px;">
+                <i class="fas fa-calendar-plus"></i> Confirm Schedule Slot
+            </button>
+        </form>
+    </div>
+
+    <!-- Right column: Scheduled interviews list -->
+    <div class="dashboard-card" style="margin-bottom: 0;">
+        <div class="card-header-flex">
+            <h3 class="card-title-text"><i class="fas fa-stopwatch"></i> Scheduled Slots</h3>
+        </div>
+
+        <div class="table-responsive">
+            {% if interviews %}
+                <table class="custom-table" style="font-size: 13px;">
+                    <thead>
+                        <tr>
+                            <th>Candidate</th>
+                            <th>Company</th>
+                            <th>Slot Details</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for round in interviews %}
+                            <tr>
+                                <td>
+                                    <div style="font-weight: 700;">{{ round.student.name }}</div>
+                                    <div style="font-size: 11px; color: var(--text-muted);">{{ round.student.department }}</div>
+                                </td>
+                                <td>
+                                    <div style="font-weight: 700; color: var(--primary);">{{ round.company.company_name }}</div>
+                                    <div style="font-size: 11px; color: var(--text-muted);">{{ round.company.job_role }}</div>
+                                </td>
+                                <td>
+                                    <div style="font-weight: 600;"><i class="fas fa-calendar-day"></i> {{ round.date|date:"M d, Y" }}</div>
+                                    <div style="font-size: 11px; color: var(--text-muted);"><i class="fas fa-clock"></i> {{ round.time|time:"g:i A" }}</div>
+                                    <div style="font-size: 11px; color: var(--text-muted);"><i class="fas fa-map-marker-alt"></i> {{ round.venue }}</div>
+                                </td>
+                                <td>
+                                    <span class="status-pill {% if round.status == 'Scheduled' %}status-shortlisted{% elif round.status == 'Completed' %}status-selected{% else %}status-rejected{% endif %}" style="font-size: 10px;">
+                                        {{ round.status }}
+                                    </span>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div style="text-align: center; padding: 50px 0; color: var(--text-muted);">
+                    <i class="fas fa-calendar-day" style="font-size: 32px; margin-bottom: 12px; display: block;"></i>
+                    <p>No active interview schedules planned.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

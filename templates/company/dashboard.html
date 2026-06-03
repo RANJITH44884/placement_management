@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Company Recruiter Dashboard - Placement Hub{% endblock %}
+{% block page_title %}Recruiter Dashboard{% endblock %}
+
+<!-- Main Portal Body -->
+{% block content %}
+<div class="metrics-grid">
+    <div class="metric-card">
+        <div class="metric-data">
+            <span class="metric-title">Active Job Drives</span>
+            <span class="metric-value">{{ total_openings }}</span>
+        </div>
+        <div class="metric-icon icon-blue">
+            <i class="fas fa-bullhorn"></i>
+        </div>
+    </div>
+    
+    <div class="metric-card">
+        <div class="metric-data">
+            <span class="metric-title">Total Applications</span>
+            <span class="metric-value">{{ total_applications }}</span>
+        </div>
+        <div class="metric-icon icon-cyan">
+            <i class="fas fa-file-signature"></i>
+        </div>
+    </div>
+
+    <div class="metric-card">
+        <div class="metric-data">
+            <span class="metric-title">Shortlisted Candidates</span>
+            <span class="metric-value">{{ shortlisted_count }}</span>
+        </div>
+        <div class="metric-icon icon-orange">
+            <i class="fas fa-user-clock"></i>
+        </div>
+    </div>
+
+    <div class="metric-card">
+        <div class="metric-data">
+            <span class="metric-title">Placed / Selected</span>
+            <span class="metric-value">{{ selected_count }}</span>
+        </div>
+        <div class="metric-icon icon-green">
+            <i class="fas fa-user-check"></i>
+        </div>
+    </div>
+</div>
+
+<div class="dashboard-layout">
+    <!-- Left Hand Side: Active listings posted by recruiter -->
+    <div class="dashboard-card" style="margin-bottom: 0;">
+        <div class="card-header-flex">
+            <h3 class="card-title-text"><i class="fas fa-folder-open"></i> Your Recruitment Drives</h3>
+            <a href="{% url 'company_post_job' %}" class="btn btn-primary btn-sm">
+                <i class="fas fa-plus-circle"></i> Create Job Drive
+            </a>
+        </div>
+        
+        <div class="table-responsive">
+            {% if companies %}
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>Job Role</th>
+                            <th>Salary Package</th>
+                            <th>Cutoff CGPA</th>
+                            <th>Drive Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for job in companies %}
+                            <tr>
+                                <td style="font-weight: 700; color: var(--primary);">{{ job.job_role }}</td>
+                                <td style="font-weight: 600;">{{ job.salary_package }}</td>
+                                <td>{{ job.required_cgpa }}</td>
+                                <td>{{ job.interview_date|date:"M d, Y" }}</td>
+                                <td>
+                                    <a href="{% url 'company_eligible_students' job.id %}" class="btn btn-secondary btn-sm" style="font-size: 11px;">
+                                        <i class="fas fa-users"></i> Matches
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div style="text-align: center; padding: 40px 0; color: var(--text-muted);">
+                    <i class="fas fa-file-prescription" style="font-size: 32px; margin-bottom: 12px; display: block;"></i>
+                    <p>You have not posted any active job drives yet.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Right Hand Side: Recent applicant submissions -->
+    <div class="dashboard-card" style="margin-bottom: 0;">
+        <div class="card-header-flex">
+            <h3 class="card-title-text"><i class="fas fa-bell"></i> Recent Applicants</h3>
+            <a href="{% url 'company_applications' %}" class="btn btn-secondary btn-sm">Screen All</a>
+        </div>
+
+        {% if recent_applications %}
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+                {% for app in recent_applications %}
+                    <div style="padding: 14px; border-radius: var(--border-radius-sm); border: 1px solid var(--border-color); background-color: var(--bg-main);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                            <span style="font-weight: 700; font-size: 14px;">{{ app.student.name }}</span>
+                            <span class="status-pill {% if app.status == 'Applied' %}status-applied{% elif app.status == 'Shortlisted' %}status-shortlisted{% elif app.status == 'Selected' %}status-selected{% else %}status-rejected{% endif %}" style="font-size: 10px;">
+                                {{ app.status }}
+                            </span>
+                        </div>
+                        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 6px;">Role: {{ app.company.job_role }} | Dept: {{ app.student.department }}</p>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-size: 11px; font-weight: 600; color: var(--primary);">CGPA: {{ app.student.cgpa }}</span>
+                            <span style="font-size: 11px; color: var(--text-muted);">{{ app.applied_at|timesince }} ago</span>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div style="text-align: center; padding: 40px 0; color: var(--text-muted);">
+                <i class="fas fa-user-slash" style="font-size: 32px; margin-bottom: 12px; display: block;"></i>
+                <p>No candidate submissions received yet.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

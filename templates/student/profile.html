@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Profile - Placement Hub{% endblock %}
+{% block page_title %}Edit Profile Details{% endblock %}
+
+{% block content %}
+<div class="dashboard-card" style="max-width: 800px; margin: 0 auto;">
+    <div class="card-header-flex">
+        <h3 class="card-title-text"><i class="fas fa-id-card"></i> Student Information</h3>
+        <span style="font-size: 12px; color: var(--text-muted);">Last updated by you</span>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <!-- Profile Avatar Upload Block -->
+        <div class="profile-picture-container">
+            {% if student.profile_picture %}
+                <img src="{{ student.profile_picture.url }}" alt="avatar" class="profile-picture-preview">
+            {% else %}
+                <div class="profile-picture-preview" style="display: flex; align-items: center; justify-content: center; background: var(--primary-gradient); color: #ffffff; font-size: 32px; font-weight: 700;">
+                    {{ student.name|make_list|first|upper }}
+                </div>
+            {% endif %}
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+                <label style="font-weight: 700; font-size: 14px;">Profile Avatar</label>
+                <input type="file" name="profile_picture" id="id_profile_picture" class="form-control" style="max-width: 250px;">
+                <small style="color: var(--text-muted); font-size: 11px;">Supported formats: JPG, PNG. Max size 2MB.</small>
+            </div>
+        </div>
+
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="id_name">Full Name</label>
+                <input type="text" name="name" id="id_name" class="form-control" value="{{ form.name.value|default_if_none:'' }}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="id_register_number">Register Number</label>
+                <input type="text" name="register_number" id="id_register_number" class="form-control" value="{{ form.register_number.value|default_if_none:'' }}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="id_department">Department / Branch</label>
+                <input type="text" name="department" id="id_department" class="form-control" value="{{ form.department.value|default_if_none:'' }}" placeholder="e.g. Computer Science" required>
+            </div>
+
+            <div class="form-group">
+                <label for="id_phone_number">Phone Number</label>
+                <input type="text" name="phone_number" id="id_phone_number" class="form-control" value="{{ form.phone_number.value|default_if_none:'' }}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="id_cgpa">Current Cumulative GPA (CGPA)</label>
+                <input type="number" step="0.01" min="0" max="10" name="cgpa" id="id_cgpa" class="form-control" value="{{ form.cgpa.value|default_if_none:'' }}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="id_backlogs">Active Backlogs / Arrears</label>
+                <input type="number" min="0" name="backlogs" id="id_backlogs" class="form-control" value="{{ form.backlogs.value|default_if_none:'0' }}" required>
+            </div>
+
+            <div class="form-group" style="grid-column: span 2;">
+                <label for="id_skills">Skills Set</label>
+                <textarea name="skills" id="id_skills" class="form-control" rows="3" required>{{ form.skills.value|default_if_none:'' }}</textarea>
+                <small style="color: var(--text-muted); font-size: 11px;">Comma-separated values representing technical skills. Recruiters will search profiles using these keywords.</small>
+            </div>
+
+            <div class="form-group" style="grid-column: span 2; border-top: 1px solid var(--border-color); padding-top: 20px; margin-top: 10px;">
+                <label for="id_resume" style="font-size: 16px; font-weight: 700; color: var(--primary);">
+                    <i class="fas fa-file-pdf"></i> Curriculum Vitae / Resume (PDF Only)
+                </label>
+                
+                {% if student.resume %}
+                    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px; background: rgba(79, 70, 229, 0.05); padding: 12px; border-radius: var(--border-radius-sm); border: 1px solid var(--border-glow);">
+                        <i class="fas fa-file-pdf" style="font-size: 24px; color: #ef4444;"></i>
+                        <div style="flex-grow: 1;">
+                            <p style="font-weight: 600; font-size: 14px;">Current Resume: {{ student.resume.name|cut:"resumes/" }}</p>
+                            <a href="{{ student.resume.url }}" target="_blank" style="font-size: 12px; color: var(--primary); text-decoration: underline; font-weight: 600;">
+                                <i class="fas fa-external-link-alt"></i> View Uploaded PDF
+                            </a>
+                        </div>
+                    </div>
+                {% endif %}
+
+                <input type="file" name="resume" id="id_resume" class="form-control">
+                <small style="color: var(--text-muted); font-size: 11px;">Upload a professional single-page resume. File must be PDF format only.</small>
+                {% if form.resume.errors %}
+                    <small style="color: var(--danger-gradient); font-size: 11px; display: block; margin-top: 4px;">{{ form.resume.errors.as_text }}</small>
+                {% endif %}
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 15px; justify-content: flex-end; margin-top: 32px; border-top: 1px solid var(--border-color); padding-top: 24px;">
+            <a href="{% url 'student_dashboard' %}" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i> Save Changes
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

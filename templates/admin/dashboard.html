@@ -1,0 +1,172 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Placement Cell Admin - Placement Hub{% endblock %}
+{% block page_title %}Placement Cell Administration{% endblock %}
+
+{% block content %}
+<!-- Metric Cards -->
+<div class="metrics-grid">
+    <div class="metric-card">
+        <div class="metric-data">
+            <span class="metric-title">Total Students</span>
+            <span class="metric-value">{{ total_students }}</span>
+        </div>
+        <div class="metric-icon icon-blue">
+            <i class="fas fa-users"></i>
+        </div>
+    </div>
+    
+    <div class="metric-card">
+        <div class="metric-data">
+            <span class="metric-title">Placed Students</span>
+            <span class="metric-value">{{ placed_students }}</span>
+        </div>
+        <div class="metric-icon icon-green">
+            <i class="fas fa-user-graduate"></i>
+        </div>
+    </div>
+
+    <div class="metric-card">
+        <div class="metric-data">
+            <span class="metric-title">Placement Rate</span>
+            <span class="metric-value">{{ placement_percentage }}%</span>
+        </div>
+        <div class="metric-icon icon-cyan">
+            <i class="fas fa-chart-line"></i>
+        </div>
+    </div>
+
+    <div class="metric-card">
+        <div class="metric-data">
+            <span class="metric-title">Visiting Companies</span>
+            <span class="metric-value">{{ companies_visiting }}</span>
+        </div>
+        <div class="metric-icon icon-orange">
+            <i class="fas fa-building"></i>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js Graph Grid Visualization -->
+<div class="charts-grid">
+    <!-- Chart 1: Department-wise analytics -->
+    <div class="dashboard-card chart-card">
+        <div class="card-header-flex">
+            <h3 class="card-title-text"><i class="fas fa-chart-bar"></i> Department Placement Rate</h3>
+            <span style="font-size: 11px; color: var(--text-muted);">Total vs Placed</span>
+        </div>
+        <div class="chart-container-inner">
+            <canvas id="deptBarChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Chart 2: Doughnut showing status distribution -->
+    <div class="dashboard-card chart-card">
+        <div class="card-header-flex">
+            <h3 class="card-title-text"><i class="fas fa-chart-pie"></i> Application Funnel</h3>
+            <span style="font-size: 11px; color: var(--text-muted);">Status counts</span>
+        </div>
+        <div class="chart-container-inner">
+            <canvas id="statusPieChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Chart 3: Trends Line graph -->
+    <div class="dashboard-card chart-card">
+        <div class="card-header-flex">
+            <h3 class="card-title-text"><i class="fas fa-chart-line"></i> Application Volumes</h3>
+            <span style="font-size: 11px; color: var(--text-muted);">Applications per company</span>
+        </div>
+        <div class="chart-container-inner">
+            <canvas id="appsLineChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Double Split Table Panel (Left: Job Drives, Right: Broadcast Announcement) -->
+<div class="dashboard-layout">
+    <!-- Left Hand Side: Active Job Drives -->
+    <div class="dashboard-card" style="margin-bottom: 0;">
+        <div class="card-header-flex">
+            <h3 class="card-title-text"><i class="fas fa-briefcase"></i> Visiting Companies</h3>
+            <a href="{% url 'admin_companies' %}" class="btn btn-secondary btn-sm">Manage All</a>
+        </div>
+        
+        <div class="table-responsive">
+            {% if recent_companies %}
+                <table class="custom-table" style="font-size: 13px;">
+                    <thead>
+                        <tr>
+                            <th>Company</th>
+                            <th>Role</th>
+                            <th>Package</th>
+                            <th>Cutoff</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for job in recent_companies %}
+                            <tr>
+                                <td style="font-weight: 700;">{{ job.company_name }}</td>
+                                <td>{{ job.job_role }}</td>
+                                <td style="font-weight: 600; color: #10b981;">{{ job.salary_package }}</td>
+                                <td>{{ job.required_cgpa }}</td>
+                                <td>{{ job.interview_date|date:"M d, Y" }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div style="text-align: center; padding: 40px 0; color: var(--text-muted);">
+                    <p>No corporate drives posted yet.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Right Hand Side: Quick Announcement Form -->
+    <div class="dashboard-card" style="margin-bottom: 0; background: linear-gradient(135deg, rgba(79, 70, 229, 0.03) 0%, rgba(6, 182, 212, 0.03) 100%); border-top: 3px solid var(--primary);">
+        <div class="card-header-flex">
+            <h3 class="card-title-text"><i class="fas fa-bullhorn" style="color: #f59e0b;"></i> Broadcast Announcement</h3>
+        </div>
+        
+        <form method="POST" action="{% url 'admin_notifications' %}">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="broadcast_target">Audience Target</label>
+                <select name="target" id="broadcast_target" class="form-control">
+                    <option value="all">All Registered Users</option>
+                    <option value="students">Students Only</option>
+                    <option value="companies">Company Recruiters Only</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="broadcast_message">Announcement Message</label>
+                <textarea name="message" id="broadcast_message" class="form-control" rows="3" placeholder="Enter broadcast message details..." required></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">
+                <i class="fas fa-paper-plane"></i> Send Notice
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Embedded Dataset elements for static/js/charts.js parsing -->
+<div id="chart-data" 
+     data-dept-labels="{{ dept_labels_json }}"
+     data-dept-total="{{ dept_total_json }}"
+     data-dept-placed="{{ dept_placed_json }}"
+     data-status-labels="{{ status_labels_json }}"
+     data-status-data="{{ status_data_json }}"
+     data-job-labels="{{ job_labels_json }}"
+     data-job-apps="{{ job_app_counts_json }}">
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- Load charts configuration -->
+<script src="{% static 'js/charts.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Screen Applicants - Placement Hub{% endblock %}
+{% block page_title %}Candidate Applications{% endblock %}
+
+{% block content %}
+<div class="dashboard-card">
+    <div class="card-header-flex">
+        <h3 class="card-title-text"><i class="fas fa-users-cog"></i> Screen Job Applications</h3>
+        <span style="font-size: 12px; color: var(--text-muted);">Manage shortlist and selection cycles</span>
+    </div>
+
+    <div class="table-responsive">
+        {% if applications %}
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Candidate</th>
+                        <th>Academic Info</th>
+                        <th>Skills</th>
+                        <th>Target Role</th>
+                        <th>Resume</th>
+                        <th>Current Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for app in applications %}
+                        <tr>
+                            <!-- Candidate details -->
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 12px;">
+                                    {% if app.student.profile_picture %}
+                                        <img src="{{ app.student.profile_picture.url }}" alt="avatar" class="user-avatar" style="width: 32px; height: 32px;">
+                                    {% else %}
+                                        <div class="user-avatar" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; background-color: var(--primary); color: #ffffff; font-weight: 700; font-size: 12px;">
+                                            {{ app.student.name|make_list|first|upper }}
+                                        </div>
+                                    {% endif %}
+                                    <div>
+                                        <div style="font-weight: 700;">{{ app.student.name }}</div>
+                                        <div style="font-size: 11px; color: var(--text-muted);">Reg: {{ app.student.register_number }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            
+                            <!-- Academic Details -->
+                            <td>
+                                <div style="font-weight: 600;">{{ app.student.department }}</div>
+                                <div style="font-size: 12px; color: var(--text-muted);">CGPA: <strong style="color: var(--text-main);">{{ app.student.cgpa }}</strong> | Backlogs: <strong style="color: {% if app.student.backlogs > 0 %}red{% else %}green{% endif %};">{{ app.student.backlogs }}</strong></div>
+                            </td>
+                            
+                            <!-- Skills -->
+                            <td style="max-width: 200px;">
+                                <div style="font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ app.student.skills }}">
+                                    {{ app.student.skills }}
+                                </div>
+                            </td>
+                            
+                            <!-- Role -->
+                            <td style="font-weight: 600; color: var(--primary);">{{ app.company.job_role }}</td>
+                            
+                            <!-- Resume link -->
+                            <td>
+                                {% if app.student.resume %}
+                                    <a href="{{ app.student.resume.url }}" target="_blank" class="btn btn-secondary btn-sm" style="font-size: 11px; padding: 4px 8px; background-color: rgba(239, 68, 68, 0.05); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.1);">
+                                        <i class="fas fa-file-pdf"></i> View PDF
+                                    </a>
+                                {% else %}
+                                    <span style="font-size: 11px; color: var(--text-muted);">No PDF</span>
+                                {% endif %}
+                            </td>
+                            
+                            <!-- Status -->
+                            <td>
+                                <span class="status-pill {% if app.status == 'Applied' %}status-applied{% elif app.status == 'Shortlisted' %}status-shortlisted{% elif app.status == 'Selected' %}status-selected{% else %}status-rejected{% endif %}">
+                                    {{ app.status }}
+                                </span>
+                            </td>
+                            
+                            <!-- Decision actions -->
+                            <td>
+                                <div style="display: flex; gap: 8px;">
+                                    {% if app.status == 'Applied' %}
+                                        <a href="{% url 'company_update_status' app.id 'Shortlisted' %}" class="btn btn-warning btn-sm" style="font-size: 11px; padding: 4px 8px;">
+                                            Shortlist
+                                        </a>
+                                        <a href="{% url 'company_update_status' app.id 'Rejected' %}" class="btn btn-danger btn-sm" style="font-size: 11px; padding: 4px 8px;" onclick="return confirm('Reject {{ app.student.name }}?');">
+                                            Reject
+                                        </a>
+                                    {% elif app.status == 'Shortlisted' %}
+                                        <a href="{% url 'company_update_status' app.id 'Selected' %}" class="btn btn-success btn-sm" style="font-size: 11px; padding: 4px 8px;" onclick="return confirm('Mark {{ app.student.name }} as placed?');">
+                                            Place candidate
+                                        </a>
+                                        <a href="{% url 'company_update_status' app.id 'Rejected' %}" class="btn btn-danger btn-sm" style="font-size: 11px; padding: 4px 8px;" onclick="return confirm('Reject {{ app.student.name }}?');">
+                                            Reject
+                                        </a>
+                                    {% else %}
+                                        <span style="font-size: 12px; color: var(--text-muted); font-weight: 500;">
+                                            Round Completed
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div style="text-align: center; padding: 50px 0; color: var(--text-muted);">
+                <i class="fas fa-users-slash" style="font-size: 40px; margin-bottom: 16px; display: block;"></i>
+                <h3>No Applications Found</h3>
+                <p>When eligible students submit applications for your job roles, they will display here.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

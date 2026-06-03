@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Student Dashboard - Placement Hub{% endblock %}
+{% block page_title %}Student Portal Dashboard{% endblock %}
+
+{% block content %}
+<!-- Welcome Alert Section -->
+<div class="dashboard-card" style="background: linear-gradient(135deg, rgba(79, 70, 229, 0.05) 0%, rgba(99, 102, 241, 0.05) 100%); border-left: 5px solid var(--primary);">
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px;">
+        <div>
+            <h2 style="font-size: 22px; font-weight: 700; margin-bottom: 4px;">Hello, {{ student.name }}!</h2>
+            <p style="color: var(--text-muted); font-size: 14px;">Welcome back to your placement dashboard. Track your applications, eligibility, and upcoming schedules.</p>
+        </div>
+        <div>
+            {% if is_placed %}
+                <span class="status-pill status-selected" style="font-size: 14px; padding: 8px 16px;">
+                    <i class="fas fa-check-circle"></i> Placed at {{ placed_company }}
+                </span>
+            {% else %}
+                <span class="status-pill status-shortlisted" style="font-size: 14px; padding: 8px 16px;">
+                    <i class="fas fa-spinner fa-spin"></i> Actively Seeking Opportunities
+                </span>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Metrics Cards Grid -->
+<div class="metrics-grid">
+    <div class="metric-card">
+        <div class="metric-data">
+            <span class="metric-title">Applied Jobs</span>
+            <span class="metric-value">{{ applications_count }}</span>
+        </div>
+        <div class="metric-icon icon-blue">
+            <i class="fas fa-briefcase"></i>
+        </div>
+    </div>
+    
+    <div class="metric-card">
+        <div class="metric-data">
+            <span class="metric-title">Pending Interviews</span>
+            <span class="metric-value">{{ interviews_count }}</span>
+        </div>
+        <div class="metric-icon icon-orange">
+            <i class="fas fa-calendar-alt"></i>
+        </div>
+    </div>
+
+    <div class="metric-card">
+        <div class="metric-data">
+            <span class="metric-title">Profile Progress</span>
+            <span class="metric-value">{{ profile_completion }}%</span>
+        </div>
+        <div class="metric-icon icon-cyan">
+            <i class="fas fa-spinner"></i>
+        </div>
+    </div>
+
+    <div class="metric-card">
+        <div class="metric-data">
+            <span class="metric-title">Current CGPA</span>
+            <span class="metric-value">{{ student.cgpa }}</span>
+        </div>
+        <div class="metric-icon icon-green">
+            <i class="fas fa-award"></i>
+        </div>
+    </div>
+</div>
+
+<!-- Profile completion progress indicator -->
+<div class="dashboard-card" style="margin-bottom: 32px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <span style="font-weight: 700; font-size: 14px;"><i class="fas fa-user-edit"></i> Profile Completion</span>
+        <span style="font-weight: 700; font-size: 14px; color: var(--primary);">{{ profile_completion }}%</span>
+    </div>
+    <div style="background-color: var(--border-color); height: 10px; border-radius: 5px; overflow: hidden; width: 100%;">
+        <div style="background: var(--primary-gradient); height: 100%; width: {{ profile_completion }}%; transition: var(--transition-smooth);"></div>
+    </div>
+    {% if profile_completion < 100 %}
+        <p style="color: var(--text-muted); font-size: 12px; margin-top: 8px;">
+            <i class="fas fa-exclamation-triangle" style="color: #eab308;"></i> Complete your profile by uploading a PDF resume and adding profile pictures to boost recruiter visibility! 
+            <a href="{% url 'student_profile' %}" style="color: var(--primary); font-weight: 600; text-decoration: underline;">Update Profile</a>
+        </p>
+    {% endif %}
+</div>
+
+<!-- Two Column Dashboard Layout (Left: Applications, Right: Schedules) -->
+<div class="dashboard-layout">
+    <!-- Left: Applied jobs -->
+    <div class="dashboard-card" style="margin-bottom: 0;">
+        <div class="card-header-flex">
+            <h3 class="card-title-text"><i class="fas fa-history"></i> Recent Application Activity</h3>
+            <a href="{% url 'student_companies' %}" class="btn btn-secondary btn-sm">Explore More Jobs</a>
+        </div>
+        
+        <div class="table-responsive">
+            {% if applications %}
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>Company</th>
+                            <th>Job Role</th>
+                            <th>Salary Package</th>
+                            <th>Applied Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for app in applications %}
+                            <tr>
+                                <td style="font-weight: 600;">{{ app.company.company_name }}</td>
+                                <td>{{ app.company.job_role }}</td>
+                                <td>{{ app.company.salary_package }}</td>
+                                <td>{{ app.applied_at|date:"M d, Y" }}</td>
+                                <td>
+                                    <span class="status-pill {% if app.status == 'Applied' %}status-applied{% elif app.status == 'Shortlisted' %}status-shortlisted{% elif app.status == 'Selected' %}status-selected{% else %}status-rejected{% endif %}">
+                                        {{ app.status }}
+                                    </span>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div style="text-align: center; padding: 40px 0; color: var(--text-muted);">
+                    <i class="fas fa-inbox" style="font-size: 32px; margin-bottom: 12px; display: block;"></i>
+                    <p>No job applications submitted yet. Browse jobs to get started!</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Right: Upcoming interviews -->
+    <div class="dashboard-card" style="margin-bottom: 0;">
+        <div class="card-header-flex">
+            <h3 class="card-title-text"><i class="fas fa-stopwatch"></i> Upcoming Interviews</h3>
+            <a href="{% url 'student_interviews' %}" class="btn btn-secondary btn-sm">View All</a>
+        </div>
+        
+        {% if interviews %}
+            <div style="display: flex; flex-direction: column; gap: 15px;">
+                {% for interview in interviews %}
+                    <div style="padding: 16px; border-radius: var(--border-radius-sm); border: 1px solid var(--border-color); background-color: var(--bg-main);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                            <span style="font-weight: 700; font-size: 16px; color: var(--primary);">{{ interview.company.company_name }}</span>
+                            <span class="status-pill status-shortlisted btn-sm" style="font-size: 10px;">{{ interview.status }}</span>
+                        </div>
+                        <p style="font-size: 14px; font-weight: 500; margin-bottom: 8px;">Role: {{ interview.company.job_role }}</p>
+                        <div style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-muted);">
+                            <span><i class="fas fa-calendar-day"></i> {{ interview.date|date:"M d, Y" }}</span>
+                            <span><i class="fas fa-clock"></i> {{ interview.time|time:"H:i A" }}</span>
+                            <span><i class="fas fa-map-marker-alt"></i> {{ interview.venue }}</span>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div style="text-align: center; padding: 40px 0; color: var(--text-muted);">
+                <i class="fas fa-calendar-check" style="font-size: 32px; margin-bottom: 12px; display: block;"></i>
+                <p>No interviews scheduled at this time.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

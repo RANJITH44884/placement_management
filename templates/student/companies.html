@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Job Postings - Placement Hub{% endblock %}
+{% block page_title %}Placement Job Drives{% endblock %}
+
+{% block content %}
+<div class="alerts-container">
+    <div class="alert-item alert-info" style="background-color: rgba(6, 182, 212, 0.05); color: #0891b2; border: 1px solid rgba(6, 182, 212, 0.15);">
+        <i class="fas fa-info-circle"></i>
+        <span>Our system automatically checks your CGPA, backlog counts, and skill matching rates against recruiter requirements in real-time.</span>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 24px;">
+    {% if company_list %}
+        {% for item in company_list %}
+            <div class="dashboard-card" style="display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden;">
+                
+                <!-- Eligibility Header Banner -->
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px;">
+                    <div>
+                        <span class="status-pill {% if item.is_eligible %}status-eligible{% else %}status-ineligible{% endif %}" style="margin-bottom: 8px;">
+                            {% if item.is_eligible %}
+                                <i class="fas fa-check-circle"></i> Eligible to Apply
+                            {% else %}
+                                <i class="fas fa-times-circle"></i> Ineligible
+                            {% endif %}
+                        </span>
+                        <h3 style="font-size: 20px; font-weight: 700; margin-top: 4px;">{{ item.company.company_name }}</h3>
+                        <p style="color: var(--primary); font-weight: 600; font-size: 14px;">{{ item.company.job_role }}</p>
+                    </div>
+                    
+                    <div style="text-align: right;">
+                        <span style="font-weight: 800; font-size: 16px; color: #10b981; display: block;">{{ item.company.salary_package }}</span>
+                        <span style="font-size: 11px; color: var(--text-muted);">Package</span>
+                    </div>
+                </div>
+
+                <!-- Job Details -->
+                <div style="margin-bottom: 20px; font-size: 14px;">
+                    <p style="color: var(--text-muted); margin-bottom: 12px; line-height: 1.5;">{{ item.company.job_description|truncatechars:120 }}</p>
+                    
+                    <div style="display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--border-color); padding-top: 12px;">
+                        <div style="display: flex; justify-content: space-between;">
+                            <span style="color: var(--text-muted);"><i class="fas fa-graduation-cap"></i> Cutoff CGPA:</span>
+                            <span style="font-weight: 600;">{{ item.company.required_cgpa }}</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span style="color: var(--text-muted);"><i class="fas fa-calendar-day"></i> Interview Date:</span>
+                            <span style="font-weight: 600;">{{ item.company.interview_date|date:"M d, Y" }}</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span style="color: var(--text-muted);"><i class="fas fa-map-marker-alt"></i> Venue:</span>
+                            <span style="font-weight: 600;">{{ item.company.venue }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Skill Matching Rating -->
+                <div style="background-color: var(--bg-main); padding: 12px; border-radius: var(--border-radius-sm); margin-bottom: 20px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 12px;">
+                        <span style="font-weight: 600;"><i class="fas fa-puzzle-piece"></i> Skill Match Rate</span>
+                        <span style="font-weight: 700; color: var(--primary);">{{ item.skill_match_percent }}%</span>
+                    </div>
+                    <div style="background-color: var(--border-color); height: 6px; border-radius: 3px; overflow: hidden; width: 100%;">
+                        <div style="background: var(--secondary-gradient); height: 100%; width: {{ item.skill_match_percent }}%;"></div>
+                    </div>
+                    <p style="font-size: 11px; color: var(--text-muted); margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                        Required: {{ item.company.skills_required }}
+                    </p>
+                </div>
+
+                <!-- Ineligibility Notice -->
+                {% if not item.is_eligible %}
+                    <div style="background-color: rgba(239, 68, 68, 0.05); color: #dc2626; border: 1px solid rgba(239, 68, 68, 0.1); padding: 8px 12px; border-radius: var(--border-radius-sm); margin-bottom: 20px; font-size: 12px;">
+                        <strong>Reasons:</strong>
+                        <ul style="margin-left: 15px; margin-top: 4px;">
+                            {% for reason in item.reasons %}
+                                <li>{{ reason }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+
+                <!-- Action Button -->
+                <div>
+                    {% if item.already_applied %}
+                        <button class="btn btn-secondary" style="width: 100%; cursor: not-allowed;" disabled>
+                            <i class="fas fa-check-circle" style="color: #10b981;"></i> Applied (Status: {{ item.application_status }})
+                        </button>
+                    {% elif not item.is_eligible %}
+                        <button class="btn btn-secondary" style="width: 100%; cursor: not-allowed;" disabled>
+                            <i class="fas fa-ban"></i> Ineligible to Apply
+                        </button>
+                    {% else %}
+                        <a href="{% url 'student_apply' item.company.id %}" class="btn btn-primary" style="width: 100%;" onclick="return confirm('Are you sure you want to apply for {{ item.company.company_name }}?');">
+                            <i class="fas fa-paper-plane"></i> Apply for Job Drive
+                        </a>
+                    {% endif %}
+                </div>
+                
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="dashboard-card" style="grid-column: span 3; text-align: center; padding: 60px 0; color: var(--text-muted);">
+            <i class="fas fa-briefcase" style="font-size: 48px; margin-bottom: 16px; display: block;"></i>
+            <h3>No Active Recruitment Drives</h3>
+            <p>Placement coordinators have not posted any drives yet. Check back soon!</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

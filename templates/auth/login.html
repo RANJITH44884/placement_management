@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Placement Hub</title>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/css/dashboard.css">
+</head>
+<body class="auth-wrapper">
+
+    <div class="auth-card">
+        <div class="auth-header">
+            <div style="font-size: 32px; color: var(--primary); margin-bottom: 12px;">
+                <i class="fas fa-graduation-cap"></i>
+            </div>
+            <h2>Placement Hub</h2>
+            <p>Welcome back! Enter credentials to continue.</p>
+        </div>
+
+        <!-- Messages Banner -->
+        {% if messages %}
+            <div class="alerts-container">
+                {% for message in messages %}
+                    <div class="alert-item alert-{% if message.tags == 'error' %}error{% else %}{{ message.tags }}{% endif %}">
+                        <i class="fas {% if message.tags == 'success' %}fa-check-circle{% elif message.tags == 'error' %}fa-exclamation-circle{% else %}fa-info-circle{% endif %}"></i>
+                        <span>{{ message }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form method="POST" action="{% url 'login' %}">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="username">Username</label>
+                <div style="position: relative;">
+                    <i class="fas fa-user" style="position: absolute; left: 14px; top: 13px; color: var(--text-muted);"></i>
+                    <input type="text" name="username" id="username" class="form-control" placeholder="Enter username" style="padding-left: 40px;" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px;">
+                    <label for="password">Password</label>
+                    <a href="{% url 'forgot_password' %}" style="font-size: 12px; color: var(--primary); font-weight: 500;">Forgot password?</a>
+                </div>
+                <div style="position: relative;">
+                    <i class="fas fa-lock" style="position: absolute; left: 14px; top: 13px; color: var(--text-muted);"></i>
+                    <input type="password" name="password" id="password" class="form-control" placeholder="Enter password" style="padding-left: 40px;" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">
+                <i class="fas fa-sign-in-alt"></i>
+                Sign In
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            <p style="margin-bottom: 8px;">Don't have an account?</p>
+            <div style="display: flex; justify-content: center; gap: 15px;">
+                <a href="{% url 'register_student' %}"><i class="fas fa-user-graduate"></i> Student Signup</a>
+                <a href="{% url 'register_company' %}"><i class="fas fa-building"></i> Company Recruiter</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Theme management on login page -->
+    <script src="/static/js/main.js"></script>
+</body>
+</html>

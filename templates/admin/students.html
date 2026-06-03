@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Manage Students - Placement Cell{% endblock %}
+{% block page_title %}Students Management Cell{% endblock %}
+
+{% block content %}
+<div class="dashboard-card">
+    <div class="card-header-flex">
+        <h3 class="card-title-text"><i class="fas fa-user-friends"></i> Registered Students</h3>
+        <span style="font-size: 12px; color: var(--text-muted);">Manage and update student academic details</span>
+    </div>
+
+    <div class="table-responsive">
+        {% if students %}
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Register Number</th>
+                        <th>Department</th>
+                        <th>CGPA</th>
+                        <th>Backlogs</th>
+                        <th>Contact info</th>
+                        <th>Resume</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                        <tr>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 12px;">
+                                    {% if student.profile_picture %}
+                                        <img src="{{ student.profile_picture.url }}" alt="avatar" class="user-avatar" style="width: 32px; height: 32px;">
+                                    {% else %}
+                                        <div class="user-avatar" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; background-color: var(--primary); color: #ffffff; font-weight: 700; font-size: 12px;">
+                                            {{ student.name|make_list|first|upper }}
+                                        </div>
+                                    {% endif %}
+                                    <div>
+                                        <div style="font-weight: 700;">{{ student.name }}</div>
+                                        <div style="font-size: 11px; color: var(--text-muted);">User: {{ student.user.username }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{ student.register_number }}</td>
+                            <td style="font-weight: 600;">{{ student.department }}</td>
+                            <td style="font-weight: 700; color: #10b981;">{{ student.cgpa }}</td>
+                            <td style="font-weight: 600; color: {% if student.backlogs > 0 %}#ef4444{% else %}#10b981{% endif %};">{{ student.backlogs }}</td>
+                            <td>
+                                <div style="font-size: 12px;">{{ student.email }}</div>
+                                <div style="font-size: 11px; color: var(--text-muted);">{{ student.phone_number }}</div>
+                            </td>
+                            <td>
+                                {% if student.resume %}
+                                    <a href="{{ student.resume.url }}" target="_blank" class="btn btn-secondary btn-sm" style="font-size: 11px; padding: 4px 8px; color: #ef4444; background: rgba(239, 68, 68, 0.05); border: 1px solid rgba(239, 68, 68, 0.1);">
+                                        <i class="fas fa-file-pdf"></i> PDF
+                                    </a>
+                                {% else %}
+                                    <span style="font-size: 11px; color: var(--text-muted);">None</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div style="display: flex; gap: 8px;">
+                                    <a href="{% url 'admin_student_edit' student.id %}" class="btn btn-primary btn-sm" style="font-size: 11px; padding: 4px 8px;">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </a>
+                                    <a href="{% url 'admin_student_delete' student.id %}" class="btn btn-danger btn-sm" style="font-size: 11px; padding: 4px 8px;" onclick="return confirm('Delete student profile and associated user account for {{ student.name }}?');">
+                                        <i class="fas fa-trash-alt"></i> Delete
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div style="text-align: center; padding: 50px 0; color: var(--text-muted);">
+                <i class="fas fa-user-slash" style="font-size: 40px; margin-bottom: 16px; display: block;"></i>
+                <h3>No Registered Students Found</h3>
+                <p>Students can sign up using the student registration links on the login screen.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

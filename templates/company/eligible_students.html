@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Eligible Students - Placement Hub{% endblock %}
+{% block page_title %}Eligible Student Pool{% endblock %}
+
+{% block content %}
+<div class="dashboard-card">
+    <div class="card-header-flex">
+        <div>
+            <h3 class="card-title-text"><i class="fas fa-users"></i> Eligible Candidates: {{ company.company_name }}</h3>
+            <p style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Requirements: CGPA >= {{ company.required_cgpa }} | Arrears = 0</p>
+        </div>
+        <a href="{% url 'company_dashboard' %}" class="btn btn-secondary btn-sm">Back to Dashboard</a>
+    </div>
+
+    <div class="table-responsive">
+        {% if students %}
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Register Number</th>
+                        <th>Department</th>
+                        <th>CGPA</th>
+                        <th>Skills</th>
+                        <th>Resume</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                        <tr>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 12px;">
+                                    {% if student.profile_picture %}
+                                        <img src="{{ student.profile_picture.url }}" alt="avatar" class="user-avatar" style="width: 32px; height: 32px;">
+                                    {% else %}
+                                        <div class="user-avatar" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; background-color: var(--primary); color: #ffffff; font-weight: 700; font-size: 12px;">
+                                            {{ student.name|make_list|first|upper }}
+                                        </div>
+                                    {% endif %}
+                                    <span style="font-weight: 700;">{{ student.name }}</span>
+                                </div>
+                            </td>
+                            <td>{{ student.register_number }}</td>
+                            <td>{{ student.department }}</td>
+                            <td style="font-weight: 700; color: #10b981;">{{ student.cgpa }}</td>
+                            <td style="max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ student.skills }}</td>
+                            <td>
+                                {% if student.resume %}
+                                    <a href="{{ student.resume.url }}" target="_blank" class="btn btn-secondary btn-sm" style="font-size: 11px; padding: 4px 8px; color: #ef4444; background: rgba(239, 68, 68, 0.05); border: 1px solid rgba(239, 68, 68, 0.1);">
+                                        <i class="fas fa-file-pdf"></i> View PDF
+                                    </a>
+                                {% else %}
+                                    <span style="font-size: 11px; color: var(--text-muted);">Not uploaded</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div style="text-align: center; padding: 50px 0; color: var(--text-muted);">
+                <i class="fas fa-search" style="font-size: 40px; margin-bottom: 16px; display: block;"></i>
+                <h3>No Matching Students Found</h3>
+                <p>Currently, no registered students meet the criteria of CGPA >= {{ company.required_cgpa }} with 0 arrears.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
